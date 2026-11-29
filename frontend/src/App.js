@@ -116,9 +116,7 @@ function App() {
     } catch (err) { alert("Server Error: Cannot reach Backend Database"); }
   };
 
-  // -----------------------------------------------------------
-  // WEB CAMERA STREAMING ENGINE
-  // -----------------------------------------------------------
+
   useEffect(() => {
     let currentVideo = videoRef.current; 
     
@@ -178,7 +176,6 @@ function App() {
   }, [isLoggedIn, currentView, activeCam]);
 
 
-  // Polling for Dashboard Status Data
   useEffect(() => {
     if (isLoggedIn) {
       const interval = setInterval(() => {
@@ -204,7 +201,7 @@ function App() {
       }, 1000); 
       return () => clearInterval(interval);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  
   }, [isLoggedIn, settings.enable_log, settings.enable_siren]);
 
   const addNotification = (msg, type) => { setNotifications(prev => [{ id: Date.now(), time: new Date().toLocaleTimeString(), msg: msg, type: type }, ...prev].slice(0, 50)); };
@@ -223,7 +220,7 @@ function App() {
   };
 
   const handleSaveSettings = async () => {
-    // Combine HQ Number with Checked Lifeguards
+
     const combinedNumbers = [hqNumber, ...selectedGuardMobiles].filter(n => n && n.trim() !== "");
     const finalSettingsPayload = { ...settings, sms_phone_number: combinedNumbers.join(",") };
 
@@ -240,7 +237,6 @@ function App() {
     } catch (e) { alert("Failed to save configuration"); }
   };
 
-  // --- Lifeguard Database Handling ---
   const fetchLifeguards = async (adminId) => {
     try {
         const res = await fetch(`${API_URL}/lifeguards?admin_id=${adminId || username}`, {
@@ -249,7 +245,7 @@ function App() {
         if (res.ok) {
             const fetchedGuards = await res.json();
             setLifeguards(fetchedGuards);
-            setSelectedGuardMobiles(fetchedGuards.map(g => g.mobile)); // Auto-select all fetched guards
+            setSelectedGuardMobiles(fetchedGuards.map(g => g.mobile)); 
         }
     } catch (e) {}
   };
@@ -291,7 +287,7 @@ function App() {
     } catch (e) { alert("Failed to delete lifeguard"); }
   };
 
-  // --- LOGIN SCREEN ---
+ 
   if (!isLoggedIn) {
     return (
       <div className="login-container">
@@ -321,7 +317,7 @@ function App() {
   const globalDanger = data.cameras.reduce((sum, cam) => sum + (cam.danger_count || 0), 0);
   const globalSafe = Math.max(0, globalDetected - globalDanger);
 
-  // --- DASHBOARD RENDER ---
+ 
   return (
     <div className="dashboard-container">
       {/* Hidden elements needed for the web camera stream */}
@@ -344,7 +340,6 @@ function App() {
 
       <div className="main-content-area" style={{ padding: '30px', overflowY: 'auto', height: '100vh' }}>
         
-        {/* VIEW 1: DASHBOARD */}
         {currentView === 'dashboard' && (
             <div className="dashboard-wrapper">
                 <div className="kpi-ribbon">
@@ -367,7 +362,6 @@ function App() {
             </div>
         )}
 
-        {/* VIEW 2: CAMERAS */}
         {currentView === 'cameras' && (
             <div className="cameras-layout">
                 <div className="cameras-left">

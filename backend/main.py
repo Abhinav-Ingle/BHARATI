@@ -14,9 +14,7 @@ from ultralytics import YOLO
 from pydantic import BaseModel
 from typing import List
 
-# ==========================================
-# CLOUD COMPATIBILITY FIX: TKINTER (GUI)
-# ==========================================
+
 try:
     import tkinter as tk
     from tkinter import filedialog
@@ -32,9 +30,7 @@ try:
 except ImportError:
     print("⚠️ Twilio library not found. Run 'pip install twilio'")
 
-# ==========================================
-# CLOUD COMPATIBILITY FIX: WINSOUND (AUDIO)
-# ==========================================
+
 try:
     import winsound
 except ImportError:
@@ -55,10 +51,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# ==============================================================================
-# 🔑 DATABASES & API CONFIGURATIONS
-# ==============================================================================
 MONGO_URI = "mongodb+srv://bharati_admin:Cantfakeall@cluster0.pxsvmko.mongodb.net/?appName=Cluster0"
 
 db_client = MongoClient(MONGO_URI)
@@ -172,9 +164,7 @@ def send_whatsapp_alert(camera_id, location, phone_numbers_string):
         print(f"❌ WhatsApp Delivery Failed: {e}")
 
 
-# ==============================================================================
-# 🛰️ REAL-TIME BROWSER CAMERA PROCESSOR
-# ==============================================================================
+
 @app.post("/process_frame")
 def process_frame(req: FrameRequest):
     cam_id = req.cam_id
@@ -183,7 +173,7 @@ def process_frame(req: FrameRequest):
     # Mark camera online
     camera_data[cam_id]["status"] = "online"
 
-    # Decode base64 to OpenCV format
+    
     try:
         encoded_data = image_data.split(',')[1]
         nparr = np.frombuffer(base64.b64decode(encoded_data), np.uint8)
@@ -200,7 +190,7 @@ def process_frame(req: FrameRequest):
     rip_center = get_center(FIXED_RIP_BOX)
 
     for box in results[0].boxes:
-        if int(box.cls[0]) == 0: # 0 is 'person'
+        if int(box.cls[0]) == 0: 
             coords = box.xyxy[0].cpu().numpy().astype(int)
             people.append(coords)
             cv2.rectangle(annotated_frame, (coords[0], coords[1]), (coords[2], coords[3]), (0, 255, 0), 2)
@@ -241,9 +231,7 @@ def process_frame(req: FrameRequest):
         "processed_image": b64_img
     }
 
-# ==============================================================================
-# 🛰️ DATABASE ROUTED FASTAPI ENDPOINTS
-# ==============================================================================
+
 @app.post("/login")
 def login(req: LoginRequest):
     admin = db["admins"].find_one({"username": req.username, "password": req.password})
